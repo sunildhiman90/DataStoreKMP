@@ -13,17 +13,27 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
 import datastorekmp.composeapp.generated.resources.Res
 import datastorekmp.composeapp.generated.resources.compose_multiplatform
+import kotlinx.coroutines.launch
 
 @Composable
 @Preview
-fun App() {
+fun App(
+    appDataStore: AppDataStore
+) {
     MaterialTheme {
-        var showContent by remember { mutableStateOf(false) }
+        val appDataStoreRepository = AppDataStoreRepository(appDataStore.dataStore)
+
+        val isAuthenticated by appDataStoreRepository.isAuthenticatedFlow.collectAsStateWithLifecycle(
+            initialValue = false
+        )
+
+        val scope = rememberCoroutineScope()
         Column(
             modifier = Modifier
                 .background(MaterialTheme.colorScheme.primaryContainer)
@@ -31,19 +41,11 @@ fun App() {
                 .fillMaxSize(),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Button(onClick = { showContent = !showContent }) {
-                Text("Click me!")
+            Button(onClick = { scope.launch { appDataStoreRepository.setIsAuthenticated(true) } }) {
+                Text("Set in DataStore Pref")
             }
-            AnimatedVisibility(showContent) {
-                val greeting = remember { Greeting().greet() }
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    Image(painterResource(Res.drawable.compose_multiplatform), null)
-                    Text("Compose: $greeting")
-                }
-            }
+            Text("Is Authenticated in DataStore Pref: $isAuthenticated")
+
         }
     }
 }

@@ -8,6 +8,6 @@ fun main() = application {
         onCloseRequest = ::exitApplication,
         title = "DataStoreKMP",
     ) {
-        App()
+        App(AppDataStore)
     }
 }

@@ -44,6 +44,11 @@ kotlin {
             implementation(libs.androidx.lifecycle.runtimeCompose)
 
 
+
+            // DataStore library
+            implementation("androidx.datastore:datastore:1.2.0")
+            // The Preferences DataStore library
+            implementation("androidx.datastore:datastore-preferences:1.2.0")
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
